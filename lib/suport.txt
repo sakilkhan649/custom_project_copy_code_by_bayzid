@@ -1,0 +1,42 @@
+Socket implementation Plan: Support tickets & Notifications
+This guide focuses on the technical integration of real-time Support Tickets and personalized Notifications.
+
+1. Prerequisites
+Library: socket.io-client
+Authentication: Token must be passed in the auth object during connection.
+Registration: You must emit register with the userId immediately after connecting to receive notifications.
+2. Support Ticket Chat Implementation
+Support tickets utilize a room-based chat architecture. When a ticket is created, it is associated with a unique roomId.
+
+A. Joining the Ticket Room
+When the user opens a support ticket detail screen:
+
+Fetch the ticket details via GET /api/v1/supportTicket/:id.
+Extract the chatRooms[0].id.
+Join the room via socket:
+B. Sending a Message
+Event: send-message
+Payload:
+C. Receiving Messages
+Event (Listener): new-message
+Response:
+3. Real-time Notifications Implementation
+Notifications are sent globally to the user's personal channel. You do not need to join any room to receive these, as long as you have "registered" the socket.
+
+A. Listen for New Notifications
+Event (Listener): new-notification
+Response:
+B. Usage Scenarios
+Badge Updates: Update the notification bell count in the header.
+Push Alerts: Show an in-app toast or snackbar when a notification arrives.
+Navigation: If the notification has a specific type (e.g., ORDER_UPDATE), you can deep-link the user to the relevant screen.
+4. Troubleshooting Checklist
+Not receiving notifications? Ensure you emitted socket.emit("register", userId) after connection.
+Messages not appearing? Ensure you emitted socket.emit("join-room", roomId) when opening the ticket.
+Double messages? Ensure you remove the listener or avoid re-joining the room multiple times on component re-renders.
+json{  "id": "notif_456",  "title": "Order Status Updated",  "message": "Your order ORD-123 is now IN_PROGRESS.",  "type": "ORDER_UPDATE",  "isRead": false,  "createdAt": "2026-04-17T00:00:00Z"}
+json{  "id": "msg_123",  "content": "I have an issue with my order.",  "senderUserId": "user_id",  "createdAt": "2026-04-17T00:00:00Z"}
+json{  "roomId": "ticket_room_id",  "senderId": "current_user_id",  "content": "I have an issue with my order."}
+javascriptsocket.emit("join-room", roomId);
+
+ 
